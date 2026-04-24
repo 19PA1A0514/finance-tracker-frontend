@@ -3,7 +3,7 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import './App.css'; 
 
-const API_URL = 'http://localhost:8080/api/expenses';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/expenses';
 const CATEGORIES = ["Food", "Travel", "Utilities", "Entertainment", "Health", "Shopping", "Others"];
 
 export default function App() {
@@ -18,9 +18,10 @@ export default function App() {
 
   const [currentPage, setCurrentPage] = useState(0); 
   const [totalPages, setTotalPages] = useState(0);
+  const [totalFilteredAmount, setTotalFilteredAmount] = useState(0);
   const pageSize = 10;
 
-  // NEW: State to track sorting
+  // Sorting state
   const [sortConfig, setSortConfig] = useState({ field: 'date', direction: 'desc' });
 
   const fetchSummary = async () => {
@@ -35,27 +36,37 @@ export default function App() {
   const fetchExpenses = async () => {
     setLoading(true);
     try {
-      // NEW: Use dynamic sort parameters in the URL
-      let url = `${API_URL}?sort=${sortConfig.field},${sortConfig.direction}&size=${pageSize}&page=${currentPage}`;
-      if (filterCategory) url += `&category=${encodeURIComponent(filterCategory)}`;
+      // Build dynamic query parameters
+      const params = new URLSearchParams({
+        page: currentPage,
+        size: pageSize,
+        sort: `${sortConfig.field},${sortConfig.direction}`
+      });
+
+      if (filterCategory) {
+        params.append('category', filterCategory);
+      }
       
-      const res = await fetch(url);
+      const res = await fetch(`${API_URL}?${params.toString()}`);
       if (!res.ok) throw new Error('Failed to fetch expenses');
       
       const resData = await res.json();
-      setExpenses(resData.data || []); 
+      
+      // Mapping from your Java ListResponseDto
+      setExpenses(resData.expenses || []); 
+      setTotalFilteredAmount(resData.totalAmount || 0);
       
       if (resData.totalElements !== undefined) {
         setTotalPages(Math.ceil(resData.totalElements / pageSize));
       }
     } catch (err) {
-      toast.error(err.message);
+      toast.error("Connection Error: Check if backend is awake");
+      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
-  // NEW: Refetch when sortConfig changes
   useEffect(() => {
     fetchExpenses();
     fetchSummary();
@@ -76,17 +87,15 @@ export default function App() {
     }
   };
 
-  // NEW: Handle clicking a column header
   const handleSort = (field) => {
     setSortConfig((prev) => {
       const isAsc = prev.field === field && prev.direction === 'asc';
       return { field, direction: isAsc ? 'desc' : 'asc' };
     });
-    setCurrentPage(0); // Reset to page 0 when sorting changes so users don't get lost
+    setCurrentPage(0); 
   };
 
   const handleSubmit = async (e) => {
-    // ... (Keep your exact same handleSubmit logic from before) ...
     e.preventDefault();
     setSubmitLoading(true);
 
@@ -108,10 +117,6 @@ export default function App() {
 
       if (!res.ok) {
         const errorData = await res.json().catch(() => null);
-        if (errorData && errorData.fields) {
-          Object.values(errorData.fields).forEach(errorMessage => toast.error(errorMessage));
-          return;
-        }
         throw new Error((errorData && errorData.error) || 'Failed to save expense');
       }
 
@@ -128,19 +133,17 @@ export default function App() {
     }
   };
 
-  const totalAmount = expenses.reduce((sum, exp) => sum + Number(exp.amount), 0);
-  const displayPage = totalPages === 0 ? 1 : currentPage + 1;
-  const displayTotalPages = totalPages === 0 ? 1 : totalPages;
-
-  // NEW: Helper to render sort arrows
   const renderSortIndicator = (field) => {
     if (sortConfig.field !== field) return <span className="sort-arrow inactive">↕</span>;
     return sortConfig.direction === 'asc' ? <span className="sort-arrow active">↑</span> : <span className="sort-arrow active">↓</span>;
   };
 
+  const displayPage = totalPages === 0 ? 1 : currentPage + 1;
+  const displayTotalPages = totalPages === 0 ? 1 : totalPages;
+
   return (
     <div className="app-container">
-      <ToastContainer position="top-right" autoClose={4000} hideProgressBar={false} />
+      <ToastContainer position="top-right" autoClose={4000} />
 
       <h1>Expense Tracker</h1>
 
@@ -155,7 +158,6 @@ export default function App() {
         </div>
       )}
 
-      {/* ... (Keep your exact same form and filter sections here) ... */}
       <form onSubmit={handleSubmit} className="expense-form">
         <input type="number" step="0.01" placeholder="Amount (₹)" value={formData.amount} onChange={(e) => setFormData({...formData, amount: e.target.value})} required disabled={submitLoading} />
         <div className="category-wrapper">
@@ -177,7 +179,9 @@ export default function App() {
         <input type="text" placeholder="e.g., Food" value={filterCategory} onChange={handleFilterChange} />
       </div>
 
-      <h2 className="total-amount">Page Total: ₹{totalAmount.toFixed(2)}</h2>
+      <div className="totals-display">
+        <h2 className="total-amount">Total (Filtered): ₹{totalFilteredAmount.toFixed(2)}</h2>
+      </div>
 
       {loading ? (
         <p className="loading">Loading expenses...</p>
@@ -186,7 +190,6 @@ export default function App() {
           <table className="expense-table">
             <thead>
               <tr>
-                {/* NEW: Clickable headers with indicators */}
                 <th onClick={() => handleSort('date')} className="sortable-header">
                   Date {renderSortIndicator('date')}
                 </th>
@@ -206,7 +209,7 @@ export default function App() {
                 </tr>
               ) : (
                 expenses.map((exp) => (
-                  <tr key={exp.id || crypto.randomUUID()}>
+                  <tr key={exp.id || Math.random()}>
                     <td>{exp.date}</td>
                     <td>{exp.category}</td>
                     <td>{exp.description}</td>
@@ -218,9 +221,9 @@ export default function App() {
           </table>
 
           <div className="pagination-controls">
-            <button onClick={() => setCurrentPage(prev => Math.max(prev - 1, 0))} disabled={currentPage === 0 || loading} type="button">Previous</button>
+            <button onClick={() => setCurrentPage(prev => Math.max(prev - 1, 0))} disabled={currentPage === 0 || loading}>Previous</button>
             <span className="page-info">Page {displayPage} of {displayTotalPages}</span>
-            <button onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages - 1))} disabled={currentPage >= totalPages - 1 || totalPages <= 1 || loading} type="button">Next</button>
+            <button onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages - 1))} disabled={currentPage >= totalPages - 1 || totalPages <= 0 || loading}>Next</button>
           </div>
         </>
       )}
