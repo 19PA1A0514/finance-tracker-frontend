@@ -1,16 +1,20 @@
-# React + Vite
+# Finance Tracker Frontend (React)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The user interface for my finance tracker. I wanted something clean, fast, and responsive so I could check my spending on the go.
 
-Currently, two official plugins are available:
+## 🛠 Lessons & Decisions
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Choosing Vite
+I swapped from Create React App to **Vite** for this project. The difference in build speed and the "Hot Module Replacement" made the development process way less frustrating. It's much faster during local dev.
 
-## React Compiler
+### State Management
+I stuck with **React Hooks (`useState`, `useEffect`)** for managing the data. I considered Redux, but for an app this size, it felt like "over-engineering." Keeping the state local makes the code much easier to read and debug.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Styling
+I used a mix of **Bootstrap and custom CSS**. My priority was a functional UI that works on mobile, so I didn't spend too much time on complex animation libraries or heavy CSS frameworks.
 
-## Expanding the ESLint configuration
+### Things I skipped for now
+* **Advanced Caching:** Right now, the app pulls fresh data from the API every time the page loads. In a production app, I’d use something like React Query to cache results, but for now, I wanted to ensure the data is always "live."
+* **TypeScript:** I used standard JavaScript to prototype the UI quickly. I might refactor to TypeScript later if the component tree grows much larger.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+---
