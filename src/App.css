@@ -1,10 +1,14 @@
 /* App.css */
 :root {
   --primary-color: #007bff;
-  /* A beautiful, light pastel blue background */
-  --bg-color: #e3f2fd; 
+  --bg-color: #e3f2fd;
   --border-color: #dee2e6;
   --text-color: #333;
+}
+
+/* ─── Reset & Base ─────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 body {
@@ -13,71 +17,71 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   margin: 0;
   padding: 0;
-  font-size: 14px; /* Reduced base font size */
+  font-size: 14px;
+  /* Prevent horizontal overflow on mobile */
+  overflow-x: hidden;
 }
 
+/* ─── App Container ────────────────────────────────────── */
 .app-container {
   max-width: 700px;
-  margin: 40px auto;
-  padding: 30px;
-  background: white; /* Keeps the form area clean and white */
+  margin: 20px auto;
+  padding: 20px;
+  background: white;
   border-radius: 8px;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08); /* Stronger shadow to stand out from the light background */
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+  /* Ensure it never exceeds viewport width */
+  width: calc(100% - 24px);
 }
 
+/* ─── Heading ──────────────────────────────────────────── */
 h1 {
   margin-top: 0;
   padding-bottom: 12px;
-  font-size: 1.8rem; 
+  font-size: 1.6rem;
   font-weight: 800;
-  
-  /* Beautiful Blue-to-Green Gradient Text */
+
+  /* Gradient text — use background-clip safely */
   background: linear-gradient(90deg, #007bff, #20c997);
   -webkit-background-clip: text;
+  background-clip: text;
+  /* 
+    FIX: The black area issue on mobile is caused by -webkit-text-fill-color: transparent
+    when the gradient fails to render. Adding a fallback color prevents the black flash.
+  */
+  color: #007bff; /* fallback for browsers that don't support background-clip: text */
   -webkit-text-fill-color: transparent;
-  
-  /* Subtle bottom border to separate it from the form */
+
   border-bottom: 2px solid var(--border-color);
+  /* Prevent gradient box from overflowing */
+  display: inline-block;
+  width: 100%;
 }
 
-/* Form Styles */
+/* ─── Expense Form ─────────────────────────────────────── */
 .expense-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin-bottom: 30px;
   background: #fdfdfd;
-  padding: 20px;
+  padding: 16px;
   border: 1px solid var(--border-color);
   border-radius: 6px;
 }
 
-.expense-form input {
-  padding: 8px 10px; 
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 13px; 
-  box-sizing: border-box;
-  width: 100%;
-}
-
-/* Category Dropdown Styles */
-.category-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
+.expense-form input,
 .expense-form select {
-  padding: 8px 10px; 
+  padding: 8px 10px;
   border: 1px solid #ccc;
   border-radius: 4px;
-  font-size: 13px; 
+  font-size: 13px;
+  font-family: inherit;
   background-color: white;
   color: var(--text-color);
-  font-family: inherit;
   width: 100%;
-  box-sizing: border-box;
+  /* Prevents inputs from overflowing their grid cell */
+  min-width: 0;
 }
 
 .expense-form input:focus,
@@ -86,34 +90,46 @@ h1 {
   border-color: var(--primary-color);
 }
 
-.expense-form button {
-  grid-column: span 2;
-  padding: 10px; 
-  background-color: var(--primary-color);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 14px; 
-  cursor: pointer;
-  font-weight: bold;
-  transition: background-color 0.2s;
-}
-
-.expense-form button:hover:not(:disabled) {
-  background-color: #0056b3;
-}
-
-.expense-form button:disabled, 
 .expense-form input:disabled,
 .expense-form select:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-/* Filter Section */
+.category-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.expense-form button {
+  grid-column: span 2;
+  padding: 10px;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+  width: 100%;
+}
+
+.expense-form button:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+.expense-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ─── Filter Section ───────────────────────────────────── */
 .filter-section {
   margin-bottom: 20px;
   display: flex;
+  flex-wrap: wrap; /* wraps on small screens */
   align-items: center;
   gap: 10px;
   font-size: 13px;
@@ -124,28 +140,46 @@ h1 {
   border: 1px solid #ccc;
   border-radius: 4px;
   font-size: 13px;
+  /* Grows to fill available space on mobile */
+  flex: 1;
+  min-width: 120px;
 }
 
-/* Table Styles */
+/* ─── Total Amount ─────────────────────────────────────── */
 .total-amount {
-  color: #28a745; /* Green */
+  color: #28a745;
   text-align: right;
   margin-bottom: 10px;
-  font-size: 1.25rem; 
+  font-size: 1.1rem;
+}
+
+/* ─── Expense Table ────────────────────────────────────── */
+
+/* Wrapper enables horizontal scroll on small screens
+   instead of breaking the layout */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .expense-table {
   width: 100%;
+  min-width: 420px; /* prevents columns from becoming unreadable */
   border-collapse: collapse;
   margin-top: 10px;
-  font-size: 13px; 
+  font-size: 13px;
 }
 
-.expense-table th, 
+.expense-table th,
 .expense-table td {
-  padding: 10px 12px; 
+  padding: 10px 12px;
   text-align: left;
   border-bottom: 1px solid var(--border-color);
+  /* Prevent cell content from overflowing */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .expense-table th {
@@ -170,7 +204,7 @@ h1 {
   font-size: 13px;
 }
 
-/* Pagination Controls */
+/* ─── Pagination ───────────────────────────────────────── */
 .pagination-controls {
   display: flex;
   justify-content: space-between;
@@ -178,10 +212,12 @@ h1 {
   margin-top: 20px;
   padding-top: 15px;
   border-top: 1px solid var(--border-color);
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .pagination-controls button {
-  padding: 8px 16px;
+  padding: 8px 14px;
   background-color: white;
   color: var(--primary-color);
   border: 1px solid var(--primary-color);
@@ -190,6 +226,8 @@ h1 {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
+  /* Minimum tap target size for mobile */
+  min-height: 36px;
 }
 
 .pagination-controls button:hover:not(:disabled) {
@@ -210,16 +248,17 @@ h1 {
   font-weight: 500;
 }
 
-/* Category Summary Dashboard */
+/* ─── Category Summary Cards ───────────────────────────── */
 .summary-container {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 25px;
   overflow-x: auto;
-  padding-bottom: 8px; /* Room for scrollbar */
+  padding-bottom: 8px;
+  /* Prevent cards from causing page-level overflow */
+  max-width: 100%;
 }
 
-/* Hide scrollbar for cleaner look on webkit browsers */
 .summary-container::-webkit-scrollbar {
   height: 6px;
 }
@@ -230,19 +269,19 @@ h1 {
 
 .summary-card {
   background: linear-gradient(135deg, #ffffff, #f1f8ff);
-  padding: 12px 18px;
+  padding: 10px 14px;
   border-radius: 8px;
   border: 1px solid var(--border-color);
-  min-width: 120px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  min-width: 100px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
   display: flex;
   flex-direction: column;
   gap: 4px;
-  flex-shrink: 0; /* Prevents cards from squishing */
+  flex-shrink: 0;
 }
 
 .summary-category {
-  font-size: 12px;
+  font-size: 11px;
   color: #6c757d;
   font-weight: 600;
   text-transform: uppercase;
@@ -251,38 +290,90 @@ h1 {
 
 .summary-total {
   font-weight: 800;
-  font-size: 16px;
+  font-size: 15px;
   color: var(--primary-color);
 }
 
-/* Sortable Table Headers */
+/* ─── Sortable Table Headers ───────────────────────────── */
 .sortable-header {
   cursor: pointer;
   user-select: none;
   transition: background-color 0.2s ease;
-  white-space: nowrap; /* Prevents the arrow from wrapping to the next line */
+  white-space: nowrap;
 }
 
 .sortable-header:hover {
   background-color: #e2e6ea !important;
 }
 
-/* Updated Sort Arrows */
 .sort-arrow {
-  margin-left: 8px;
-  font-size: 16px; /* Increased size significantly */
+  margin-left: 6px;
+  font-size: 14px;
   display: inline-block;
   vertical-align: middle;
-  font-family: Arial, sans-serif; /* Forces a standard font for clear arrows */
+  font-family: Arial, sans-serif;
 }
 
 .sort-arrow.inactive {
-  opacity: 0.5; /* Increased opacity so it's not too faded */
-  color: #6c757d; /* Darker, more visible gray */
+  opacity: 0.5;
+  color: #6c757d;
 }
 
 .sort-arrow.active {
   color: var(--primary-color);
-  font-weight: 900; /* Extra bold */
-  transform: scale(1.1); /* Makes the active arrow pop slightly */
+  font-weight: 900;
+}
+
+/* ─── Mobile Breakpoints ───────────────────────────────── */
+@media (max-width: 600px) {
+  .app-container {
+    margin: 10px auto;
+    padding: 14px;
+    border-radius: 6px;
+    width: calc(100% - 16px);
+  }
+
+  h1 {
+    font-size: 1.3rem;
+  }
+
+  /* Stack form to single column on mobile */
+  .expense-form {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  /* Button spans full width in single-column grid */
+  .expense-form button {
+    grid-column: span 1;
+  }
+
+  .total-amount {
+    font-size: 1rem;
+  }
+
+  .summary-card {
+    min-width: 90px;
+    padding: 8px 10px;
+  }
+
+  .summary-total {
+    font-size: 13px;
+  }
+
+  .pagination-controls {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 380px) {
+  body {
+    font-size: 13px;
+  }
+
+  .expense-table th,
+  .expense-table td {
+    padding: 8px 8px;
+    font-size: 12px;
+  }
 }
