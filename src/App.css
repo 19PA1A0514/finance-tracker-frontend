@@ -1,0 +1,288 @@
+/* App.css */
+:root {
+  --primary-color: #007bff;
+  /* A beautiful, light pastel blue background */
+  --bg-color: #e3f2fd; 
+  --border-color: #dee2e6;
+  --text-color: #333;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  font-size: 14px; /* Reduced base font size */
+}
+
+.app-container {
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 30px;
+  background: white; /* Keeps the form area clean and white */
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08); /* Stronger shadow to stand out from the light background */
+}
+
+h1 {
+  margin-top: 0;
+  padding-bottom: 12px;
+  font-size: 1.8rem; 
+  font-weight: 800;
+  
+  /* Beautiful Blue-to-Green Gradient Text */
+  background: linear-gradient(90deg, #007bff, #20c997);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  
+  /* Subtle bottom border to separate it from the form */
+  border-bottom: 2px solid var(--border-color);
+}
+
+/* Form Styles */
+.expense-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 30px;
+  background: #fdfdfd;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.expense-form input {
+  padding: 8px 10px; 
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px; 
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Category Dropdown Styles */
+.category-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.expense-form select {
+  padding: 8px 10px; 
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px; 
+  background-color: white;
+  color: var(--text-color);
+  font-family: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.expense-form input:focus,
+.expense-form select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.expense-form button {
+  grid-column: span 2;
+  padding: 10px; 
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px; 
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.expense-form button:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+.expense-form button:disabled, 
+.expense-form input:disabled,
+.expense-form select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Filter Section */
+.filter-section {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.filter-section input {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+/* Table Styles */
+.total-amount {
+  color: #28a745; /* Green */
+  text-align: right;
+  margin-bottom: 10px;
+  font-size: 1.25rem; 
+}
+
+.expense-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 13px; 
+}
+
+.expense-table th, 
+.expense-table td {
+  padding: 10px 12px; 
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.expense-table th {
+  background-color: #f1f3f5;
+  font-weight: 600;
+  color: #495057;
+}
+
+.expense-table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.amount-cell {
+  font-weight: bold;
+  color: #495057;
+}
+
+.loading {
+  text-align: center;
+  color: #6c757d;
+  font-style: italic;
+  font-size: 13px;
+}
+
+/* Pagination Controls */
+.pagination-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border-color);
+}
+
+.pagination-controls button {
+  padding: 8px 16px;
+  background-color: white;
+  color: var(--primary-color);
+  border: 1px solid var(--primary-color);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pagination-controls button:hover:not(:disabled) {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.pagination-controls button:disabled {
+  border-color: #ccc;
+  color: #999;
+  cursor: not-allowed;
+  background-color: #f8f9fa;
+}
+
+.page-info {
+  font-size: 13px;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+/* Category Summary Dashboard */
+.summary-container {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 25px;
+  overflow-x: auto;
+  padding-bottom: 8px; /* Room for scrollbar */
+}
+
+/* Hide scrollbar for cleaner look on webkit browsers */
+.summary-container::-webkit-scrollbar {
+  height: 6px;
+}
+.summary-container::-webkit-scrollbar-thumb {
+  background-color: var(--border-color);
+  border-radius: 4px;
+}
+
+.summary-card {
+  background: linear-gradient(135deg, #ffffff, #f1f8ff);
+  padding: 12px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  min-width: 120px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0; /* Prevents cards from squishing */
+}
+
+.summary-category {
+  font-size: 12px;
+  color: #6c757d;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.summary-total {
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--primary-color);
+}
+
+/* Sortable Table Headers */
+.sortable-header {
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s ease;
+  white-space: nowrap; /* Prevents the arrow from wrapping to the next line */
+}
+
+.sortable-header:hover {
+  background-color: #e2e6ea !important;
+}
+
+/* Updated Sort Arrows */
+.sort-arrow {
+  margin-left: 8px;
+  font-size: 16px; /* Increased size significantly */
+  display: inline-block;
+  vertical-align: middle;
+  font-family: Arial, sans-serif; /* Forces a standard font for clear arrows */
+}
+
+.sort-arrow.inactive {
+  opacity: 0.5; /* Increased opacity so it's not too faded */
+  color: #6c757d; /* Darker, more visible gray */
+}
+
+.sort-arrow.active {
+  color: var(--primary-color);
+  font-weight: 900; /* Extra bold */
+  transform: scale(1.1); /* Makes the active arrow pop slightly */
+}
