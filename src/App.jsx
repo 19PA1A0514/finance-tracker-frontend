@@ -53,7 +53,7 @@ export default function App() {
       const resData = await res.json();
       
       // Mapping from your Java ListResponseDto
-      setExpenses(resData.expenses || []); 
+      setExpenses(resData.data || []); // Changed from .expenses to .data
       setTotalFilteredAmount(resData.totalAmount || 0);
       
       if (resData.totalElements !== undefined) {
