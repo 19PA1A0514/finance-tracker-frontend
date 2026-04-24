@@ -53,7 +53,7 @@ export default function App() {
       const resData = await res.json();
       
       // Mapping from your Java ListResponseDto
-      setExpenses(resData.data || []); // Changed from .expenses to .data
+      setExpenses(resData.data || []); 
       setTotalFilteredAmount(resData.totalAmount || 0);
       
       if (resData.totalElements !== undefined) {
@@ -187,38 +187,40 @@ export default function App() {
         <p className="loading">Loading expenses...</p>
       ) : (
         <>
-          <table className="expense-table">
-            <thead>
-              <tr>
-                <th onClick={() => handleSort('date')} className="sortable-header">
-                  Date {renderSortIndicator('date')}
-                </th>
-                <th onClick={() => handleSort('category')} className="sortable-header">
-                  Category {renderSortIndicator('category')}
-                </th>
-                <th>Description</th>
-                <th onClick={() => handleSort('amount')} className="sortable-header">
-                  Amount {renderSortIndicator('amount')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {expenses.length === 0 ? (
+          <div className="table-wrapper">
+            <table className="expense-table">
+              <thead>
                 <tr>
-                  <td colSpan="4" style={{ textAlign: 'center', padding: '20px' }}>No expenses found.</td>
+                  <th onClick={() => handleSort('date')} className="sortable-header">
+                    Date {renderSortIndicator('date')}
+                  </th>
+                  <th onClick={() => handleSort('category')} className="sortable-header">
+                    Category {renderSortIndicator('category')}
+                  </th>
+                  <th>Description</th>
+                  <th onClick={() => handleSort('amount')} className="sortable-header">
+                    Amount {renderSortIndicator('amount')}
+                  </th>
                 </tr>
-              ) : (
-                expenses.map((exp) => (
-                  <tr key={exp.id || Math.random()}>
-                    <td>{exp.date}</td>
-                    <td>{exp.category}</td>
-                    <td>{exp.description}</td>
-                    <td className="amount-cell">₹{Number(exp.amount).toFixed(2)}</td>
+              </thead>
+              <tbody>
+                {expenses.length === 0 ? (
+                  <tr>
+                    <td colSpan="4" style={{ textAlign: 'center', padding: '20px' }}>No expenses found.</td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  expenses.map((exp) => (
+                    <tr key={exp.id || Math.random()}>
+                      <td>{exp.date}</td>
+                      <td>{exp.category}</td>
+                      <td>{exp.description}</td>
+                      <td className="amount-cell">₹{Number(exp.amount).toFixed(2)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
 
           <div className="pagination-controls">
             <button onClick={() => setCurrentPage(prev => Math.max(prev - 1, 0))} disabled={currentPage === 0 || loading}>Previous</button>

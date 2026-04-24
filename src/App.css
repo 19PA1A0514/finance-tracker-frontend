@@ -11,6 +11,11 @@
   box-sizing: border-box;
 }
 
+html {
+  background-color: var(--bg-color);
+  min-height: 100vh;
+}
+
 body {
   background-color: var(--bg-color);
   color: var(--text-color);
@@ -18,8 +23,6 @@ body {
   margin: 0;
   padding: 0;
   font-size: 14px;
-  /* Prevent horizontal overflow on mobile */
-  overflow-x: hidden;
 }
 
 /* ─── App Container ────────────────────────────────────── */
@@ -45,8 +48,7 @@ h1 {
   background: linear-gradient(90deg, #007bff, #20c997);
   -webkit-background-clip: text;
   background-clip: text;
-  /* 
-    FIX: The black area issue on mobile is caused by -webkit-text-fill-color: transparent
+  /* FIX: The black area issue on mobile is caused by -webkit-text-fill-color: transparent
     when the gradient fails to render. Adding a fallback color prevents the black flash.
   */
   color: #007bff; /* fallback for browsers that don't support background-clip: text */
